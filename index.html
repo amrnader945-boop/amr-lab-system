@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMR LAB — Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="center-box">
+  <h1>AMR LAB</h1>
+  <input id="name" placeholder="Enter Patient Name" autocomplete="off">
+  <input id="id" placeholder="Enter Patient ID" autocomplete="off" inputmode="numeric">
+  <div class="row">
+    <button id="loginBtn" class="btn primary">View Results</button>
+    <button id="adminBtn" class="btn ghost">Admin</button>
+  </div>
+  <p class="hint">Data is read from <code>/data/patients.json</code> (GitHub Pages) or managed via Admin.</p>
+</div>
+
+<div id="serial-floating"></div>
+
+<script src="script.js"></script>
+<script>
+initSerialFloating();
+document.getElementById('adminBtn').addEventListener('click', ()=> location.href='admin.html');
+document.getElementById('loginBtn').addEventListener('click', async ()=> {
+  const name = document.getElementById('name').value.trim();
+  const id = document.getElementById('id').value.trim();
+  if(!name||!id){ alert('Please provide both name and ID'); return; }
+  try{
+    // fetch JSON from data folder (on GitHub Pages or local)
+    const res = await fetch('data/patients.json', {cache: 'no-store'});
+    const db = await res.json();
+    if(!db[id]) { alert('Incorrect Name or ID'); return; }
+    const p = db[id];
+    if(p.name.toLowerCase() !== name.toLowerCase()){ alert('Incorrect Name or ID'); return; }
+    // pack and include results
+    const pack = { id, ...p, ABS: p.results.ABS, CONC: p.results.CONC, TRANS: p.results.TRANS };
+    localStorage.setItem('patientData', JSON.stringify(pack));
+    location.href = 'report.html';
+  }catch(e){
+    console.error(e);
+    alert('Failed to load patients.json. Open console for details.');
+  }
+});
+</script>
+</body>
+</html>

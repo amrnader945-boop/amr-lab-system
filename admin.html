@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>AMR LAB — Admin</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="center-box">
+  <h1>Admin — Manage Patients</h1>
+  <div style="text-align:left">
+    <label>Patient ID</label><input id="a-id" placeholder="e.g. 8471">
+    <label>Name</label><input id="a-name" placeholder="Full name">
+    <label>Age</label><input id="a-age">
+    <label>Gender</label><input id="a-gender">
+    <label>Doctor</label><input id="a-doctor">
+    <label>Phone</label><input id="a-phone">
+    <label>Email</label><input id="a-email">
+    <label>ABS</label><input id="a-abs">
+    <label>CONC</label><input id="a-conc">
+    <label>TRANS</label><input id="a-trans">
+    <div class="row">
+      <button id="saveBtn" class="btn primary">Save to Local DB</button>
+      <button id="exportBtn" class="btn">Export JSON</button>
+      <button id="loadBtn" class="btn ghost">Load from data/patients.json</button>
+    </div>
+    <p class="hint">Admin stores data in browser localStorage. Use Export to download JSON and upload to your repo (data/patients.json) for GitHub Pages.</p>
+    <hr>
+    <h3>Existing patients (local)</h3>
+    <pre id="localList" style="max-height:200px;overflow:auto;background:#fff;padding:8px;color:#000"></pre>
+  </div>
+</div>
+<div id="serial-floating"></div>
+<script src="script.js"></script>
+<script>
+initSerialFloating();
+function loadLocal(){ const db = JSON.parse(localStorage.getItem('patients_local')||'{}'); document.getElementById('localList').textContent = JSON.stringify(db,null,2); }
+document.getElementById('saveBtn').addEventListener('click', ()=>{
+  const id = document.getElementById('a-id').value.trim(); if(!id){ alert('Provide ID'); return; }
+  const p = { name:document.getElementById('a-name').value, age:document.getElementById('a-age').value, gender:document.getElementById('a-gender').value, doctor:document.getElementById('a-doctor').value, phone:document.getElementById('a-phone').value, email:document.getElementById('a-email').value, results:{ABS:document.getElementById('a-abs').value, CONC:document.getElementById('a-conc').value, TRANS:document.getElementById('a-trans').value} };
+  const db = JSON.parse(localStorage.getItem('patients_local')||'{}'); db[id]=p; localStorage.setItem('patients_local', JSON.stringify(db)); loadLocal(); alert('Saved locally. Use Export to download JSON for repo.'); });
+document.getElementById('exportBtn').addEventListener('click', ()=>{ const db = JSON.parse(localStorage.getItem('patients_local')||'{}'); const blob = new Blob([JSON.stringify(db,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='patients.json'; a.click(); URL.revokeObjectURL(a.href); });
+document.getElementById('loadBtn').addEventListener('click', async ()=>{ try{ const res=await fetch('data/patients.json'); const j=await res.json(); localStorage.setItem('patients_local', JSON.stringify(j)); loadLocal(); alert('Loaded from data/patients.json into local storage.'); }catch(e){ alert('Failed to load data/patients.json'); } });
+loadLocal();
+</script>
+</body>
+</html>

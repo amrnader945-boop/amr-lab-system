@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AMR LAB — Report</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+  <button class="btn ghost" onclick="location.href='index.html'">⬅ Back</button>
+  <div class="card">
+    <h2>🧪 AMR LAB</h2>
+    <p>Patient Laboratory Report</p>
+  </div>
+  <div class="card">
+    <h3>Patient Information</h3>
+    <p><b>ID:</b> <span id="p-id">--</span></p>
+    <p><b>Name:</b> <span id="p-name">--</span></p>
+    <p><b>Age:</b> <span id="p-age">--</span></p>
+    <p><b>Gender:</b> <span id="p-gender">--</span></p>
+    <p><b>Doctor:</b> <span id="p-doctor">--</span></p>
+    <p><b>Phone:</b> <span id="p-phone">--</span></p>
+    <p><b>Email:</b> <span id="p-email">--</span></p>
+  </div>
+  <div class="card">
+    <h3>Test Results</h3>
+    <table class="result-table">
+      <tr><th>Test</th><th>Value</th></tr>
+      <tr><td>ABS</td><td id="r-abs">--</td></tr>
+      <tr><td>CONC</td><td id="r-conc">--</td></tr>
+      <tr><td>TRANS</td><td id="r-trans">--</td></tr>
+    </table>
+  </div>
+
+  <div class="actions">
+    <button id="onBtn" class="btn">ON</button>
+    <button id="offBtn" class="btn">OFF</button>
+    <button id="downloadBtn" class="btn ghost">Download Report (JSON)</button>
+    <button id="sendWA" class="btn whatsapp">Send via WhatsApp</button>
+    <div class="status-line">Serial: <span id="connStatus">unknown</span></div>
+  </div>
+</div>
+
+<div id="serial-floating"></div>
+<script src="script.js"></script>
+<script>
+initSerialFloating();
+
+const p = JSON.parse(localStorage.getItem('patientData')||'null');
+if(!p){ alert('No patient data. Please login.'); location.href='index.html'; }
+
+document.getElementById('p-id').innerText = p.id;
+document.getElementById('p-name').innerText = p.name;
+document.getElementById('p-age').innerText = p.age;
+document.getElementById('p-gender').innerText = p.gender;
+document.getElementById('p-doctor').innerText = p.doctor || '';
+document.getElementById('p-phone').innerText = p.phone || '';
+document.getElementById('p-email').innerText = p.email || '';
+
+document.getElementById('r-abs').innerText = p.ABS ?? '--';
+document.getElementById('r-conc').innerText = p.CONC ?? '--';
+document.getElementById('r-trans').innerText = p.TRANS ?? '--';
+
+document.getElementById('downloadBtn').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(p,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href=url; a.download = `report-${p.id}.json`; a.click(); URL.revokeObjectURL(url);
+});
+
+document.getElementById('sendWA').addEventListener('click', ()=>{
+  const phone = (p.phone||'').replace('+','');
+  const msg = `AMR LAB REPORT\nID: ${p.id}\nName: ${p.name}\nABS: ${p.ABS}\nCONC: ${p.CONC}\nTRANS: ${p.TRANS}`;
+  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(msg));
+});
+
+// ON / OFF buttons — send '1' or '0' via Web Serial if connected
+document.getElementById('onBtn').addEventListener('click', async ()=>{
+  try{ await serialWrite('1'); alert('Sent ON'); }catch(e){ alert('Serial not connected'); }
+});
+document.getElementById('offBtn').addEventListener('click', async ()=>{
+  try{ await serialWrite('0'); alert('Sent OFF'); }catch(e){ alert('Serial not connected'); }
+});
+
+// update status badge
+setInterval(()=>{
+  const el = document.getElementById('connStatus');
+  el.innerText = serialIsOpen() ? 'connected' : 'not connected';
+},400);
+</script>
+</body>
+</html>
